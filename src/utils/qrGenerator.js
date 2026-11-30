@@ -2,7 +2,7 @@ import QRCode from 'qrcode';
 
 const buildQRPayload = ({ participantId, eventId }) => {
   if (!participantId || !eventId) {
-    throw new Error('participantId y eventId son obligatorios para generar el QR');
+    throw new Error('participantId and eventId are required to generate the QR code');
   }
   return JSON.stringify({ participantId: String(participantId), eventId: String(eventId) });
 };
@@ -18,10 +18,10 @@ export const parseQRPayload = (rawText) => {
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    throw new Error('El contenido del QR no es válido');
+    throw new Error('The QR code content is not valid');
   }
   if (!parsed.participantId || !parsed.eventId) {
-    throw new Error('El QR no contiene participantId y eventId');
+    throw new Error('The QR code does not contain participantId and eventId');
   }
   return parsed;
 };
