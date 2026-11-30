@@ -1,34 +1,19 @@
-const QRCode = require('qrcode');
+import QRCode from 'qrcode';
 
-function buildQRPayload({ participantId, eventId }) {
+const buildQRPayload = ({ participantId, eventId }) => {
   if (!participantId || !eventId) {
     throw new Error('participantId y eventId son obligatorios para generar el QR');
   }
-  return JSON.stringify({
-    participantId: String(participantId),
-    eventId: String(eventId),
-  });
-}
+  return JSON.stringify({ participantId: String(participantId), eventId: String(eventId) });
+};
 
-async function generateQRDataURL(data) {
-  const payload = buildQRPayload(data);
-  return QRCode.toDataURL(payload, {
-    errorCorrectionLevel: 'M',
-    margin: 2,
-    width: 300,
-  });
-}
+export const generateQRDataURL = async (data) =>
+  QRCode.toDataURL(buildQRPayload(data), { errorCorrectionLevel: 'M', margin: 2, width: 300 });
 
-async function generateQRBuffer(data) {
-  const payload = buildQRPayload(data);
-  return QRCode.toBuffer(payload, {
-    errorCorrectionLevel: 'M',
-    margin: 2,
-    width: 300,
-  });
-}
+export const generateQRBuffer = async (data) =>
+  QRCode.toBuffer(buildQRPayload(data), { errorCorrectionLevel: 'M', margin: 2, width: 300 });
 
-function parseQRPayload(rawText) {
+export const parseQRPayload = (rawText) => {
   let parsed;
   try {
     parsed = JSON.parse(rawText);
@@ -39,6 +24,4 @@ function parseQRPayload(rawText) {
     throw new Error('El QR no contiene participantId y eventId');
   }
   return parsed;
-}
-
-module.exports = { generateQRDataURL, generateQRBuffer, parseQRPayload };
+};
