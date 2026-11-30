@@ -1,98 +1,55 @@
-// Import the 'qrcode' library so we can turn text or data into a QR code image.
+// Import the 'qrcode' library to generate QR code images from text such as a token.
 const QRCode = require('qrcode');
 
 /**
- * Creates a QR code image as a Base64 Data URL string.
- * A Data URL looks like "data:image/png;base64,..." and can be used directly
- * inside an <img src="..."> tag in HTML or sent inside a JSON response.
+ * Generates a QR code image as a Base64 Data URL string from a token.
  *
- * @param {Object} payload - Object with the data to store inside the QR code.
- * @param {string} payload.participantId - Unique ID of the participant.
- * @param {string} [payload.eventId] - Optional ID of the event.
- * @param {Object} [options] - Optional settings for the QR code image.
- * @returns {Promise<string>} A Promise that resolves to the QR code Data URL.
+ * @param {string} token - Token string (for example, a JWT or pass token) to encode inside the QR.
+ * @param {Object} [options] - Optional image settings for the 'qrcode' library.
+ * @returns {Promise<string>} A Promise that resolves to a Base64 Data URL ("data:image/png;base64,...").
  */
-async function generateQrDataUrl(payload, options = {}) {
-  // Check that 'payload' exists and is a plain object (not null or a primitive).
-  if (!payload || typeof payload !== 'object') {
-    throw new Error('QR payload must be a valid object.');
+async function generateQrFromToken(token, options = {}) {
+  // Check that 'token' is a non-empty string before creating the QR image.
+  if (typeof token !== 'string' || !token.trim()) {
+    throw new Error('A non-empty token string is required to generate a QR code.');
   }
 
-  // Extract participantId and eventId from the payload object.
-  const { participantId, eventId } = payload;
-
-  // Every QR code in our app needs at least a participantId.
-  if (!participantId) {
-    throw new Error('participantId is required to generate a QR code.');
-  }
-
-  // Build the data object we will encode inside the QR code.
-  // We convert IDs to strings so they stay clean and consistent.
-  const qrData = {
-    participantId: String(participantId),
-    // Spread syntax (...): only add eventId if eventId was provided.
-    ...(eventId ? { eventId: String(eventId) } : {}),
-    // Save the timestamp (milliseconds since Jan 1, 1970) when the QR was created.
-    issuedAt: Date.now(),
-  };
-
-  // Default visual settings for the QR image.
-  // '...options' lets callers override any setting if they pass custom options.
+  // Default settings for the QR code image.
+  // '...options' lets callers override any setting when needed.
   const qrOptions = {
-    errorCorrectionLevel: 'M', // Medium error correction (QR can still scan if slightly damaged)
+    errorCorrectionLevel: 'M', // Medium error correction keeps the QR scannable if slightly worn.
     type: 'image/png',
-    margin: 2, // White border around the QR code (in modules)
-    width: 300, // Image width in pixels
+    margin: 2, // Quiet zone (white border) around the QR code.
+    width: 300, // Image width in pixels.
     ...options,
   };
 
-  // 'try / catch' catches unexpected errors (for example, if data is too large for a QR).
   try {
-    // Convert qrData object into a JSON string, then generate the Base64 Data URL.
-    return await QRCode.toDataURL(JSON.stringify(qrData), qrOptions);
+    // Convert the trimmed token directly into a Base64 Data URL image.
+    return await QRCode.toDataURL(token.trim(), qrOptions);
   } catch (error) {
-    // Throw a clearer error message for the rest of the app to handle.
-    throw new Error(`Failed to generate QR code: ${error.message}`);
+    throw new Error(`Failed to generate QR code from token: ${error.message}`);
   }
 }
 
 /**
- * Reads raw text scanned from a QR code and turns it back into a JavaScript object.
+ * Cleans and validates the raw text scanned from a QR code containing a token.
  *
- * @param {string} rawQrContent - Raw string read by a QR scanner.
- * @returns {{ participantId: string, eventId?: string, issuedAt?: number }}
+ * @param {string} rawQrContent - Raw text read by the QR scanner.
+ * @returns {string} Clean token string ready for verification or lookup.
  */
-function parseQrPayload(rawQrContent) {
-  // Make sure the scanned value is a non-empty string.
+function extractTokenFromQr(rawQrContent) {
+  // Make sure the scanned text is not empty or a non-string value.
   if (typeof rawQrContent !== 'string' || !rawQrContent.trim()) {
     throw new Error('Scanned QR content must be a non-empty string.');
   }
 
-  let parsed;
-
-  // Convert the JSON string back into a JavaScript object.
-  try {
-    parsed = JSON.parse(rawQrContent);
-  } catch {
-    // If JSON.parse fails, the QR did not contain valid JSON text.
-    throw new Error('Scanned QR content is not valid JSON.');
-  }
-
-  // Verify the parsed result is an object and includes participantId.
-  if (!parsed || typeof parsed !== 'object' || !parsed.participantId) {
-    throw new Error('Scanned QR code is missing participantId.');
-  }
-
-  // Return a clean object with expected fields and types.
-  return {
-    participantId: String(parsed.participantId),
-    ...(parsed.eventId ? { eventId: String(parsed.eventId) } : {}),
-    ...(parsed.issuedAt ? { issuedAt: Number(parsed.issuedAt) } : {}),
-  };
+  // Remove accidental leading or trailing spaces.
+  return rawQrContent.trim();
 }
 
-// Export both functions so other files (like controllers) can import them with require().
+// Export the helper functions so other files can import them with require().
 module.exports = {
-  generateQrDataUrl,
-  parseQrPayload,
+  generateQrFromToken,
+  extractTokenFromQr,
 };
