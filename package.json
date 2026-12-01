@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/adrianp16-afk/nuevo_repo#readme",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "env": "^0.0.2",
