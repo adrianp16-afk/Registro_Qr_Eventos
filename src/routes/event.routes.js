@@ -9,7 +9,7 @@ const { verifyToken } = require('../middlewares/auth.middleware');
 const {
   validateObjectId,
   validateRequiredFields,
-} = require('../middlewares/validate-middleware');
+} = require('../middlewares/validate.middleware');
 
 router.post(
   '/',
