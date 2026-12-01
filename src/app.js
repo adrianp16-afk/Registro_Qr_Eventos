@@ -14,9 +14,9 @@ app.use(cors());
 app.use(express.json());
 
 
- const authRoutes = require('./routes/auth.routes');
- const eventRoutes = require('./routes/event.routes');
- const guestRoutes = require('./routes/guest.routes');
+ const authRoutes = require('./routes/authRoutes');
+const eventRoutes = require('./routes/eventRoutes');
+const guestRoutes = require('./routes/guestRoutes');
 
  app.use('/api/auth', authRoutes);
  app.use('/api/events', eventRoutes);

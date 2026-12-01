@@ -14,12 +14,12 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module",
   "bugs": {
     "url": "https://github.com/adrianp16-afk/nuevo_repo/issues"
   },
   "homepage": "https://github.com/adrianp16-afk/nuevo_repo#readme",
   "dependencies": {
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "env": "^0.0.2",
     "express": "^5.3.0",
