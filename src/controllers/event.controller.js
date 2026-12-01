@@ -20,8 +20,9 @@ const createEvent = async (req, res) => {
   try {
     const { eventName, description, date, location, guestLimit, invitationImage } = req.body;
 
-    const eventCode = await generateUniqueEventCode();
-    const qrInvitation = await QRCode.toDataURL(eventCode);
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5500';
+const guestRegistrationUrl = `${frontendUrl}/register_guest.html?code=${eventCode}`;
+const qrInvitation = await QRCode.toDataURL(guestRegistrationUrl);
 
     const event = await Event.create({
       eventName,
