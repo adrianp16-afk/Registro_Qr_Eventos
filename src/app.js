@@ -1,23 +1,31 @@
-import express from 'express';
-import dotenv from 'dotenv';
+const express = require('express');
+const dotenv = require('dotenv');
+const cors = require('cors');
+const connectDB = require('./config/db');
 
-const authRoutes = require('./routes/auth.routes');
-const eventRoutes = require('./routes/event.routes');
-const guestRoutes = require('./routes/guest.routes');
-const app = express();
+// Cargar variables de entorno y conectar a MongoDB
 dotenv.config();
+connectDB();
 
+const app = express();
+
+// Middlewares globales
+app.use(cors());
 app.use(express.json());
 
-// ... after app.use(express.json()) ...
-app.use('/api/auth', authRoutes);
-app.use('/api/events', eventRoutes);
-app.use('/api/guests', guestRoutes);
+ 
+ const authRoutes = require('./routes/auth.routes');
+ const eventRoutes = require('./routes/event.routes');
+ const guestRoutes = require('./routes/guest.routes');
 
-const PORT = process.env.PORT || 3000;      
+ app.use('/api/auth', authRoutes);
+ app.use('/api/events', eventRoutes);
+ app.use('/api/guests', guestRoutes);
+
+const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });
 
-export default app;
+module.exports = app;
