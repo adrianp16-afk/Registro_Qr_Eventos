@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const Event = require('../models/Event');
+const Guest = require('../models/Guests');
 const {
   createEvent,
   getMyEvents,
@@ -23,6 +25,25 @@ router.post(
 router.get('/', verifyToken, getMyEvents);
 
 router.get('/code/:code', getEventByCode);
+
+router.get('/:id/guests', verifyToken, validateObjectId('id'), async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id);
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+
+    const userId = req.userId || req.user?._id || req.user?.id;
+    if (event.createdBy && userId && event.createdBy.toString() !== userId.toString()) {
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
+    const guests = await Guest.find({ event: event._id }).sort({ registeredAt: -1 });
+    return res.status(200).json({ guests });
+  } catch (error) {
+    return res.status(500).json({ message: 'Error loading guests', error: error.message });
+  }
+});
 
 router.get('/:id', verifyToken, validateObjectId('id'), getEventDetails);
 
