@@ -33,8 +33,7 @@ router.get('/:id/guests', verifyToken, validateObjectId('id'), async (req, res) 
       return res.status(404).json({ message: 'Event not found' });
     }
 
-    const userId = req.userId || req.user?._id || req.user?.id;
-    if (event.createdBy && userId && event.createdBy.toString() !== userId.toString()) {
+    if (event.createdBy && event.createdBy.toString() !== String(req.userId)) {
       return res.status(403).json({ message: 'Access denied' });
     }
 
@@ -46,6 +45,10 @@ router.get('/:id/guests', verifyToken, validateObjectId('id'), async (req, res) 
 });
 
 router.get('/:id', verifyToken, validateObjectId('id'), getEventDetails);
+
+router.delete('/:id', verifyToken, validateObjectId('id'), deleteEvent);
+
+module.exports = router;
 
 router.delete('/:id', verifyToken, validateObjectId('id'), deleteEvent);
 
