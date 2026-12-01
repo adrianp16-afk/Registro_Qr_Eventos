@@ -22,12 +22,9 @@ router.post(
   createEvent
 );
 
-router.get('/', verifyToken, getMyEvents);
-
-router.get('/code/:code', getEventByCode);
-
 router.get('/:id/guests', verifyToken, validateObjectId('id'), async (req, res) => {
   try {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     const event = await Event.findById(req.params.id);
     if (!event) {
       return res.status(404).json({ message: 'Event not found' });
