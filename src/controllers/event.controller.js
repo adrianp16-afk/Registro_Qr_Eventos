@@ -99,8 +99,58 @@ const getEventDetails = async (req, res) => {
   }
 };
 
+const getEventByCode = async (req, res) => {
+  try {
+    const { code } = req.params;
+    const event = await Event.findOne({
+      eventCode: code.trim().toUpperCase(),
+      isActive: true,
+    });
+
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found or inactive' });
+    }
+
+    return res.status(200).json(event);
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Error retrieving event',
+      error: error.message,
+    });
+  }
+};
+
+const deleteEvent = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const event = await Event.findById(id);
+
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+
+    if (event.createdBy.toString() !== req.userId) {
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
+    await Guest.deleteMany({ event: event._id });
+    await Event.findByIdAndDelete(id);
+
+    return res.status(200).json({ message: 'Event deleted successfully' });
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Error deleting event',
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   createEvent,
   getMyEvents,
   getEventDetails,
+  getEventByCode,
+  deleteEvent,
 };
+
+
