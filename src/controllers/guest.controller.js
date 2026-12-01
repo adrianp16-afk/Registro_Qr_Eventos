@@ -3,9 +3,19 @@ const Guest = require('../models/Guests');
 
 const registerGuestByCode = async (req, res) => {
   try {
-    const { eventCode, fullName } = req.body;
+    const rawCode = req.params.eventCode || req.params.code || req.body.eventCode;
+    const { fullName } = req.body;
 
-    const event = await Event.findOne({ eventCode: eventCode.trim().toUpperCase() });
+    if (!rawCode || typeof rawCode !== 'string' || !rawCode.trim()) {
+      return res.status(400).json({ message: 'Event code is required' });
+    }
+
+    if (!fullName || typeof fullName !== 'string' || !fullName.trim()) {
+      return res.status(400).json({ message: 'Full name is required' });
+    }
+
+    const normalizedCode = rawCode.trim().toUpperCase();
+    const event = await Event.findOne({ eventCode: normalizedCode });
     if (!event) {
       return res.status(404).json({ message: 'Invalid event code' });
     }
