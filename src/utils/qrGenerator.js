@@ -1,4 +1,4 @@
-import QRCode from 'qrcode';
+const QRCode = require('qrcode');
 
 const buildQRPayload = ({ participantId, eventId }) => {
   if (!participantId || !eventId) {
@@ -7,13 +7,13 @@ const buildQRPayload = ({ participantId, eventId }) => {
   return JSON.stringify({ participantId: String(participantId), eventId: String(eventId) });
 };
 
-export const generateQRDataURL = async (data) =>
+const generateQRDataURL = async (data) =>
   QRCode.toDataURL(buildQRPayload(data), { errorCorrectionLevel: 'M', margin: 2, width: 300 });
 
-export const generateQRBuffer = async (data) =>
+const generateQRBuffer = async (data) =>
   QRCode.toBuffer(buildQRPayload(data), { errorCorrectionLevel: 'M', margin: 2, width: 300 });
 
-export const parseQRPayload = (rawText) => {
+const parseQRPayload = (rawText) => {
   let parsed;
   try {
     parsed = JSON.parse(rawText);
@@ -25,3 +25,5 @@ export const parseQRPayload = (rawText) => {
   }
   return parsed;
 };
+
+module.exports = { generateQRDataURL, generateQRBuffer, parseQRPayload };
