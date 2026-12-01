@@ -1,0 +1,53 @@
+const Event = require('../models/Event');
+const Guest = require('../models/Guests');
+
+const registerGuestByCode = async (req, res) => {
+  try {
+    const { eventCode, fullName } = req.body;
+
+    const event = await Event.findOne({ eventCode: eventCode.trim().toUpperCase() });
+    if (!event) {
+      return res.status(404).json({ message: 'Invalid event code' });
+    }
+
+    if (event.isActive === false) {
+      return res.status(400).json({ message: 'Event registration is closed' });
+    }
+
+    const currentGuestCount = await Guest.countDocuments({ event: event._id });
+    if (currentGuestCount >= event.guestLimit) {
+      return res.status(400).json({
+        message: 'Guest limit reached: capacity is full',
+        registeredCount: currentGuestCount,
+        guestLimit: event.guestLimit,
+      });
+    }
+
+    const guest = await Guest.create({
+      fullName: fullName.trim(),
+      event: event._id,
+      registeredAt: new Date(),
+    });
+
+    const updatedGuestCount = currentGuestCount + 1;
+
+    return res.status(201).json({
+      message: 'Guest registered successfully',
+      guest,
+      guestSummary: {
+        registeredCount: updatedGuestCount,
+        guestLimit: event.guestLimit,
+        availableSpots: event.guestLimit - updatedGuestCount,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Error registering guest',
+      error: error.message,
+    });
+  }
+};
+
+module.exports = {
+  registerGuestByCode,
+};
