@@ -9,7 +9,7 @@ export const validateObjectId = (...paramNames) => (req, res, next) => {
   next();
 };
 
-export const validateRequiredFields = (...fields) => (req, res, next) => {
+export const validateRequiredFields = (fields) => (req, res, next) => {
   const missing = fields.filter((field) => {
     const value = req.body ? req.body[field] : undefined;
     return value === undefined || value === null || String(value).trim() === '';
