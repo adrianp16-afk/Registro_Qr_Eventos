@@ -13,7 +13,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
- Rutas (descomentar cuando tu compañero suba los archivos de routes)
+
  const authRoutes = require('./routes/auth.routes');
  const eventRoutes = require('./routes/event.routes');
  const guestRoutes = require('./routes/guest.routes');
