@@ -22,6 +22,10 @@ router.post(
   createEvent
 );
 
+router.get('/', verifyToken, getMyEvents);
+
+router.get('/code/:code', getEventByCode);
+
 router.get('/:id/guests', verifyToken, validateObjectId('id'), async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
@@ -42,10 +46,6 @@ router.get('/:id/guests', verifyToken, validateObjectId('id'), async (req, res) 
 });
 
 router.get('/:id', verifyToken, validateObjectId('id'), getEventDetails);
-
-router.delete('/:id', verifyToken, validateObjectId('id'), deleteEvent);
-
-module.exports = router;
 
 router.delete('/:id', verifyToken, validateObjectId('id'), deleteEvent);
 
