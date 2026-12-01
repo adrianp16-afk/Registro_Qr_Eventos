@@ -23,8 +23,8 @@ const guestRoutes = require('./routes/guest.routes');
  app.use('/api/guests', guestRoutes);
 
 const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
+app.listen(PORT, () =>
+   {
   console.log(`Server is running on port ${PORT}`);
 });
 
